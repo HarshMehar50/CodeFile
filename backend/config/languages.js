@@ -1,15 +1,22 @@
-// Every language a project can use. To support a new one, add it here.
+// Every language a project can use. To support a new one, add it here and in
+// piston/install-languages.js. `runtime` is the language's name in Piston.
 module.exports = {
     python: {
         label: 'Python',
+        runtime: 'python',
+        fileName: 'main.py',
         starterCode: 'print("Hello World")\n'
     },
     javascript: {
         label: 'JavaScript',
+        runtime: 'javascript',
+        fileName: 'main.js',
         starterCode: 'console.log("Hello World");\n'
     },
     java: {
         label: 'Java',
+        runtime: 'java',
+        fileName: 'Main.java',
         starterCode: `public class Main {
     public static void main(String[] args) {
         System.out.println("Hello World");
@@ -19,6 +26,8 @@ module.exports = {
     },
     c: {
         label: 'C',
+        runtime: 'c',
+        fileName: 'main.c',
         starterCode: `#include <stdio.h>
 
 int main() {
@@ -29,6 +38,8 @@ int main() {
     },
     cpp: {
         label: 'C++',
+        runtime: 'c++',
+        fileName: 'main.cpp',
         starterCode: `#include <iostream>
 
 int main() {
@@ -39,6 +50,8 @@ int main() {
     },
     go: {
         label: 'Go',
+        runtime: 'go',
+        fileName: 'main.go',
         starterCode: `package main
 
 import "fmt"
@@ -50,6 +63,8 @@ func main() {
     },
     bash: {
         label: 'Bash',
+        runtime: 'bash',
+        fileName: 'main.sh',
         starterCode: 'echo "Hello World"\n'
     }
 };
