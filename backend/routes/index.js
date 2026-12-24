@@ -1,5 +1,6 @@
 var express = require('express');
 var { signup, login, getMe } = require('../controllers/userController');
+var { getLanguages } = require('../controllers/projectController');
 var auth = require('../middleware/auth');
 var router = express.Router();
 
@@ -11,5 +12,6 @@ router.get('/', function(req, res, next) {
 router.post('/signup', signup);
 router.post('/login', login);
 router.get('/me', auth, getMe);
+router.get('/languages', getLanguages);
 
 module.exports = router;

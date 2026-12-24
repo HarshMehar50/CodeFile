@@ -1,17 +1,11 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const userModel = require('../models/userModel');
+const { fail, serverError } = require('../utils/respond');
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_BYTES = 72; // bcrypt ignores everything after 72 bytes
-
-const fail = (res, code, msg) => res.status(code).json({ status: 'error', msg });
-
-const serverError = (res, error) => {
-    console.error(error);
-    return fail(res, 500, 'Something went wrong');
-};
 
 const publicUser = (user) => ({
     id: user._id,
