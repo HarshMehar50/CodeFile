@@ -11,6 +11,10 @@ var connectDB = require('./config/db');
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 
+if (!process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET is missing. Add it to backend/.env (see .env.example)');
+}
+
 connectDB();
 
 var app = express();
