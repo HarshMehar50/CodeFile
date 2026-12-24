@@ -1,0 +1,28 @@
+# Piston runs users' code in a sandbox. Start it with: docker compose up -d
+name: codefile-piston
+
+services:
+  piston:
+    image: ghcr.io/engineer-man/piston
+    container_name: codefile_piston
+    restart: unless-stopped
+    privileged: true # Piston needs this to build its sandboxes
+    ports:
+      - "127.0.0.1:2000:2000" # only reachable from this machine
+    environment:
+      PISTON_RUN_TIMEOUT: 10000 # ms
+      PISTON_RUN_CPU_TIME: 10000
+      PISTON_COMPILE_TIMEOUT: 20000
+      PISTON_COMPILE_CPU_TIME: 20000
+      PISTON_RUN_MEMORY_LIMIT: 268435456 # 256 MB
+      PISTON_COMPILE_MEMORY_LIMIT: 536870912 # 512 MB
+      PISTON_OUTPUT_MAX_SIZE: 65536
+      PISTON_MAX_CONCURRENT_JOBS: 8
+      PISTON_DISABLE_NETWORKING: "true"
+    volumes:
+      - packages:/piston/packages # keeps installed languages between restarts
+    tmpfs:
+      - /tmp:exec
+
+volumes:
+  packages:
