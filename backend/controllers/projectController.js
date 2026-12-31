@@ -28,8 +28,6 @@ const publicProject = (project) => ({
     updatedAt: project.updatedAt
 });
 
-// Every query on a single project uses this filter, so a user can only reach
-// their own. Someone else's project looks the same as one that doesn't exist.
 const ownProject = (req) => ({ _id: req.params.id, owner: req.user._id });
 
 // Turns malformed ids into a 404 before they reach the database
@@ -70,7 +68,6 @@ exports.createProject = async (req, res) => {
 
 exports.getProjects = async (req, res) => {
     try {
-        // The list doesn't need the code, so don't load it
         const projects = await projectModel
             .find({ owner: req.user._id })
             .select('-code')

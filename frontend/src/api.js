@@ -5,8 +5,6 @@ export const getToken = () => localStorage.getItem(TOKEN_KEY)
 export const setToken = (token) => localStorage.setItem(TOKEN_KEY, token)
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY)
 
-// Sends a request to the backend. Throws an Error whose message can be shown
-// to the user; error.status is the HTTP code, or 0 if the server didn't answer.
 export async function api(path, { method = 'GET', body } = {}) {
   const token = getToken()
   let response

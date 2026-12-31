@@ -17,7 +17,6 @@ export default function AuthPage({ mode }) {
     setError('')
     setBusy(true)
     try {
-      // On success GuestOnly sees the user and leaves this page
       if (isSignup) await signup(form.fullName, form.email, form.password)
       else await login(form.email, form.password)
     } catch (err) {

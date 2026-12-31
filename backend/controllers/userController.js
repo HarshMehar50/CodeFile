@@ -13,8 +13,7 @@ const publicUser = (user) => ({
     email: user.email
 });
 
-// Anything that isn't a string becomes '', so objects like {"$ne": null}
-// can never reach a database query.
+
 const asText = (value) => (typeof value === 'string' ? value : '');
 
 exports.signup = async (req, res) => {
@@ -24,21 +23,21 @@ exports.signup = async (req, res) => {
         const email = asText(body.email).trim().toLowerCase();
         const password = asText(body.password);
 
-        if (!fullName || !email || !password) {
+        if (!fullName || !email || !password)
             return fail(res, 400, 'Full name, email and password are required');
-        }
-        if (!EMAIL_PATTERN.test(email)) {
+
+        if (!EMAIL_PATTERN.test(email))
             return fail(res, 400, 'Enter a valid email address');
-        }
-        if (password.length < MIN_PASSWORD_LENGTH) {
+
+        if (password.length < MIN_PASSWORD_LENGTH)
             return fail(res, 400, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
-        }
-        if (Buffer.byteLength(password) > MAX_PASSWORD_BYTES) {
+
+        if (Buffer.byteLength(password) > MAX_PASSWORD_BYTES)
             return fail(res, 400, 'Password is too long');
-        }
-        if (await userModel.exists({ email })) {
+
+        if (await userModel.exists({ email }))
             return fail(res, 409, 'Email is already registered');
-        }
+
 
         const hash = await bcrypt.hash(password, 12);
         const user = await userModel.create({ fullName, email, password: hash });
@@ -49,7 +48,6 @@ exports.signup = async (req, res) => {
             user: publicUser(user)
         });
     } catch (error) {
-        // Two signups with the same email at the same moment: the unique index rejects one
         if (error.code === 11000) {
             return fail(res, 409, 'Email is already registered');
         }
@@ -74,7 +72,6 @@ exports.login = async (req, res) => {
         }
 
         const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
-
         return res.status(200).json({
             status: 'success',
             msg: 'Logged in successfully',
