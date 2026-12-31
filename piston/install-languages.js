@@ -15,8 +15,8 @@ const PACKAGES = {
 
 // Uses http instead of fetch because fetch gives up after 5 minutes,
 // and Piston only answers once a download has finished.
-const call = (method, body) => new Promise((resolve, reject) => {
-    const req = http.request('http://127.0.0.1:2000/api/v2/packages', {
+const call = (method, path, body) => new Promise((resolve, reject) => {
+    const req = http.request(`http://127.0.0.1:2000/api/v2/${path}`, {
         method, headers: { 'Content-Type': 'application/json' }
     }, (res) => {
         let text = '';
@@ -36,24 +36,27 @@ const call = (method, body) => new Promise((resolve, reject) => {
     const unknown = wanted.filter((name) => !Object.hasOwn(PACKAGES, name));
     if (unknown.length) throw new Error(`Unknown language: ${unknown.join(', ')}`);
 
-    const available = await call('GET');
+    // Reads what is installed from "runtimes", which works offline. Piston's own
+    // package list needs GitHub, and Piston crashes when it can't be reached.
+    const runtimes = (await call('GET', 'runtimes')).map((r) => r.runtime || r.language);
+    const isInstalled = (name) => runtimes.includes(name);
     if (!wanted.length) {
         for (const [name, size] of Object.entries(PACKAGES)) {
-            const installed = available.some((p) => p.language === name && p.installed);
-            console.log(`${name}: ${installed ? 'installed' : `about ${size} MB`}`);
+            console.log(`${name}: ${isInstalled(name) ? 'installed' : `about ${size} MB`}`);
         }
         return;
     }
     await Promise.all(wanted.map(async (language) => {
-        if (available.some((p) => p.language === language && p.installed)) {
+        if (isInstalled(language)) {
             return console.log(`${language}: already installed`);
         }
         console.log(`${language}: downloading...`);
         try {
-            const { version } = await call('POST', { language, version: '*' });
+            const { version } = await call('POST', 'packages', { language, version: '*' });
             console.log(`${language}: installed ${version}`);
         } catch (error) {
-            console.error(`${language}: failed, ${error.message}`);
+            const reason = error.code === 'ECONNRESET' ? 'the connection to GitHub was lost, try again' : error.message;
+            console.error(`${language}: failed, ${reason}`);
             process.exitCode = 1;
         }
     }));
