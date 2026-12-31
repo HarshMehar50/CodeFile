@@ -5,7 +5,6 @@ var {
 var auth = require('../middleware/auth');
 var router = express.Router();
 
-// Every project route needs a logged-in user
 router.use(auth);
 router.param('id', checkId);
 

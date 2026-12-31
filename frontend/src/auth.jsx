@@ -14,7 +14,6 @@ export function AuthProvider({ children }) {
     setUser(null)
   }, [])
 
-  // After a page refresh, use the saved token to find out who is logged in
   const loadUser = useCallback(async () => {
     if (!getToken()) return
     setLoading(true)

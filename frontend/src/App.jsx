@@ -22,7 +22,6 @@ function Protected() {
   return <Outlet />
 }
 
-// Login and signup: someone already logged in goes straight to their page
 function GuestOnly() {
   const { user, loading } = useAuth()
   const location = useLocation()

@@ -1,13 +1,11 @@
 const jwt = require('jsonwebtoken');
 const userModel = require('../models/userModel');
 
-// Protects a route: expects the header "Authorization: Bearer <token>"
-// and makes the logged-in user available as req.user.
+// Protects a route: expects the header "Authorization: Bearer <token>" and makes the logged-in user available as req.user.
 const auth = async (req, res, next) => {
     const [scheme, token] = (req.headers.authorization || '').split(' ');
-    if (scheme !== 'Bearer' || !token) {
+    if (scheme !== 'Bearer' || !token)
         return res.status(401).json({ status: 'error', msg: 'Please log in' });
-    }
 
     let payload;
     try {
@@ -18,9 +16,8 @@ const auth = async (req, res, next) => {
 
     try {
         const user = await userModel.findById(payload.userId).select('-password');
-        if (!user) {
+        if (!user)
             return res.status(401).json({ status: 'error', msg: 'Please log in' });
-        }
         req.user = user;
     } catch (error) {
         console.error(error);
